@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<script>
+function requestNotifPerm(){if('Notification'in window&&Notification.permission==='default'){Notification.requestPermission()}}
+function playBeep(){try{var a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');a.volume=.5;a.play()}catch(e){}}
+function showNotif(t,d){playBeep();if('Notification'in window&&Notification.permission==='granted'){try{new Notification('🔔 '+t,{body:d||''})}catch(e){}}
+  var tt=document.createElement('div');tt.className='toast';tt.textContent='🔔 '+t;document.body.appendChild(tt);setTimeout(function(){tt.style.opacity='0';setTimeout(function(){tt.remove()},400)},3000)}
+function onFirstClick(){document.removeEventListener('click',onFirstClick);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}
+document.addEventListener('click',onFirstClick);
+try{var es=new EventSource('http://localhost:8082/events');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.type=='reminder_fired'&&d.data){showNotif(d.data.title||'Reminder!',d.data.description||'');}}catch(x){}}}catch(x){}
+function switchTab(t){document.querySelectorAll('.panel').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.getElementById('panel-'+t).classList.add('active');event.target.classList.add('active')}
+var msgs=document.getElementById('chat-msgs');msgs.scrollTop=msgs.scrollHeight;
+function sendMessage(){var i=document.getElementById('chat-input');var t=i.value.trim();if(!t)return;addMsg('user',t);i.value='';var x=new XMLHttpRequest();x.open('POST','/chat',true);x.setRequestHeader('Content-Type','application/json');x.onload=function(){try{var d=JSON.parse(x.responseText);addMsg('bot',d.response||'Error')}catch(e){addMsg('bot','Error: '+e.message)}};x.onerror=function(){addMsg('bot','Network error')};x.send(JSON.stringify({message:t}))}
+function addMsg(r,t){var d=document.createElement('div');d.className='msg '+(r=='user'?'msg-user':'msg-bot');var c=document.createElement('div');c.textContent=t;d.appendChild(c);document.getElementById('chat-msgs').appendChild(d);d.scrollIntoView({behavior:'smooth'})}
+function $(id){return document.getElementById(id)}
+function showRagResult(html){$('rag-result').innerHTML=html}
+function hideRagCompare(){$('rag-compare').innerHTML=''}
+async function askRag(){var q=$('rag-input').value.trim();if(!q){showRagResult('<div class="status err">Введи вопрос</div>');return}var m=$('rag-mode').value;showRagResult('<div class="loading">Думаю...</div>');hideRagCompare();try{var r=await fetch('/rag/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,mode:m})});var d=await r.json();var h='<div style="background:#f0f0f0;padding:12px;border-radius:8px;margin-top:8px;line-height:1.5">'+escapeHtml(d.response||'Error')+'</div>';if(m=='with_rag'&&d.sources&&d.sources.length){h+='<div style="margin-top:8px;font-size:13px;color:#666"><b>Источники:</b><br>'+d.sources.map(s=>'<span>📄 '+escapeHtml(s)+'</span>').join('<br>')+'</div>'}showRagResult(h)}catch(e){showRagResult('<div class="status err">'+e.message+'</div>')}}
+async function compareRag(){var q=$('rag-input').value.trim();if(!q){showRagResult('<div class="status err">Введи вопрос</div>');return}showRagResult('<div class="loading">Сравниваю...</div>');hideRagCompare();try{var r1=await fetch('/rag/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,mode:'no_rag'})});var d1=await r1.json();var r2=await fetch('/rag/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,mode:'with_rag'})});var d2=await r2.json();var h='<div style="display:flex;gap:12px;margin-top:8px">';h+='<div style="flex:1;background:#fff3cd;padding:12px;border-radius:8px;line-height:1.5"><b>📛 Без RAG:</b><br>'+escapeHtml(d1.response||'Error')+'</div>';h+='<div style="flex:1;background:#d4edda;padding:12px;border-radius:8px;line-height:1.5"><b>📚 С RAG:</b><br>'+escapeHtml(d2.response||'Error')+'</div>';h+='</div>';if(d2.sources&&d2.sources.length){h+='<div style="margin-top:8px;font-size:13px;color:#666"><b>Источники RAG:</b><br>'+d2.sources.map(s=>'<span>📄 '+escapeHtml(s)+'</span>').join('<br>')+'</div>'}showRagResult('');$('rag-compare').innerHTML=h}catch(e){showRagResult('<div class="status err">'+e.message+'</div>')}}
+function escapeHtml(s){return s.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"')}
+function esc(s){return escapeHtml(String(s))}
+async function runSingle(idx,mode){try{var r=await fetch('/rag/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:window._evalQs[idx].question,mode:mode})});var d=await r.json();var g=gradeAnswer(d.response||'',window._evalQs[idx].expected);$('eq-'+idx).innerHTML+='<br><span style="background:#e8f5e9;padding:2px 6px;border-radius:4px;font-size:12px">🔄 '+g+' '+esc((d.response||'').substring(0,50))+'</span>'}catch(e){alert('Ошибка: '+e.message)}}
+</script>
+</body>
+</html>

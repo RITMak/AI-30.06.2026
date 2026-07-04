@@ -1,0 +1,60 @@
+{
+  "reminders": [
+    {
+      "id": 1,
+      "title": "Проверить почту",
+      "description": "Напоминание: проверить почту",
+      "scheduled_at": "2026-06-29T02:27:10",
+      "interval_seconds": null,
+      "last_fired_at": "2026-06-29T02:27:24.100871",
+      "fired_count": 1,
+      "ack_by_client": false,
+      "created_at": "2026-06-29T02:27:21.852852"
+    },
+    {
+      "id": 2,
+      "title": "Напомнить про почту",
+      "description": "Напомнить проверить почту",
+      "scheduled_at": "2026-06-29T02:29:00",
+      "interval_seconds": null,
+      "last_fired_at": "2026-06-29T02:29:05.694661",
+      "fired_count": 1,
+      "ack_by_client": false,
+      "created_at": "2026-06-29T02:28:24.199441"
+    },
+    {
+      "id": 3,
+      "title": "Проверить чайник",
+      "description": "Не забудь проверить чайник",
+      "scheduled_at": "2026-06-29T02:32:00",
+      "interval_seconds": null,
+      "last_fired_at": "2026-06-29T02:32:00.002339",
+      "fired_count": 1,
+      "ack_by_client": false,
+      "created_at": "2026-06-29T02:31:46.256926"
+    },
+    {
+      "id": 4,
+      "title": "Проверить плиту",
+      "description": "Не забудь выключить плиту!",
+      "scheduled_at": "2026-06-29T02:37:00",
+      "interval_seconds": null,
+      "last_fired_at": "2026-06-29T02:37:02.576905",
+      "fired_count": 1,
+      "ack_by_client": false,
+      "created_at": "2026-06-29T02:36:20.790403"
+    },
+    {
+      "id": 5,
+      "title": "Купить слона 🐘",
+      "description": "Не забудь купить слона!",
+      "scheduled_at": "2026-06-29T02:40:00",
+      "interval_seconds": null,
+      "last_fired_at": "2026-06-29T02:40:09.188148",
+      "fired_count": 1,
+      "ack_by_client": false,
+      "created_at": "2026-06-29T02:39:34.486124"
+    }
+  ],
+  "next_id": 6
+}
